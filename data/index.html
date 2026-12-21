@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0a1324">
+  <title>ESP32 IoT Lab</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="ESP32 IoT Lab">
+      <span class="brand-mark" aria-hidden="true">E</span>
+      <span>ESP32<span class="brand-accent"> / </span>IoT Lab<small>Device management</small></span>
+    </a>
+    <div id="connection" class="status-pill" data-state="loading"><i></i><span id="connection-label">Menghubungkan...</span></div>
+  </header>
+  <main>
+    <section class="intro">
+      <div>
+        <p class="eyebrow">LOCAL DEVICE CONSOLE</p>
+        <h1>ESP32 Dashboard</h1>
+        <p>Pantau perangkat, koneksi radio, dan lakukan pengujian langsung melalui jaringan Wi-Fi lokal.</p>
+      </div>
+      <button id="refresh" class="btn secondary" type="button">↻ &nbsp; Perbarui</button>
+    </section>
+    <div id="notice" class="notice" role="status">Menghubungi perangkat. Pastikan Wi-Fi ESP32 terhubung.</div>
+    <section class="metrics" aria-label="Ringkasan perangkat">
+      <article class="metric">
+        <p>Modul radio <span class="badge">SPI</span></p>
+        <strong id="radio-status">—</strong>
+        <small>E01-ML01DP5 · nRF24L01+</small>
+      </article>
+      <article class="metric">
+        <p>Klien Wi-Fi <span class="badge">AP</span></p>
+        <strong id="clients">—</strong>
+        <small>Perangkat terhubung</small>
+      </article>
+      <article class="metric">
+        <p>Waktu aktif</p>
+        <strong id="uptime">—</strong>
+        <small>Sejak ESP32 menyala</small>
+      </article>
+      <article class="metric">
+        <p>Baterai</p>
+        <strong class="unknown">Belum diukur</strong>
+        <small>Memerlukan rangkaian pengukur tambahan</small>
+      </article>
+    </section>
+    <div class="content-grid">
+      <section class="panel radio-panel">
+        <div class="panel-head">
+          <div><p class="eyebrow">RF TELEMETRY</p><h2>Uji komunikasi radio</h2></div>
+          <span class="chip" id="radio-chip">CH —</span>
+        </div>
+        <div class="radio-overview">
+          <div class="signal-graphic" aria-hidden="true"><div class="ring ring-a"></div><div class="ring ring-b"></div><div class="ring ring-c"></div><div class="radio-core">RF</div><span class="radio-point"></span></div>
+          <div class="radio-details">
+            <p class="radio-label">Keberhasilan ACK</p>
+            <strong id="success-rate">—</strong>
+            <div class="progress" role="progressbar" aria-label="Persentase ACK" aria-valuemin="0" aria-valuemax="100" id="rate-progress"><div id="rate-bar"></div></div>
+            <p id="last-result">Belum ada pengujian</p>
+          </div>
+        </div>
+        <div class="stat-grid">
+          <div><small>Dikirim</small><strong id="sent">—</strong></div>
+          <div><small>ACK diterima</small><strong id="acknowledged">—</strong></div>
+          <div><small>Tanpa ACK</small><strong id="failed">—</strong></div>
+          <div><small>Durasi kirim + ACK</small><strong id="latency">—</strong></div>
+        </div>
+        <button id="ping" type="button" class="btn primary" disabled>Kirim paket uji</button>
+        <p class="helper">Pengujian ACK memerlukan node penerima kompatibel yang terpisah.</p>
+      </section>
+      <section class="panel">
+        <div class="panel-head"><div><p class="eyebrow">DEVICE INFO</p><h2>Perangkat lokal</h2></div><span class="chip">ESP32</span></div>
+        <dl class="device-list">
+          <div><dt>Board</dt><dd>ESP32 DevKit V1</dd></div>
+          <div><dt>Jaringan (SSID)</dt><dd id="ssid">—</dd></div>
+          <div><dt>IP gateway</dt><dd id="ip">—</dd></div>
+          <div><dt>Mode Wi-Fi</dt><dd>Access Point</dd></div>
+          <div><dt>Frekuensi radio</dt><dd id="frequency">—</dd></div>
+          <div><dt>Daya radio</dt><dd>LOW · uji jarak dekat</dd></div>
+        </dl>
+        <div class="output-card"><div><strong>Output GPIO2</strong><small id="output-label">—</small><small>LED onboard jika tersedia</small></div><button id="output" class="switch" type="button" role="switch" aria-checked="false" aria-label="Output GPIO2" disabled><span></span></button></div>
+      </section>
+      <section class="panel power-panel">
+        <div class="panel-head"><div><p class="eyebrow">HARDWARE</p><h2>Komponen daya</h2></div><span class="chip">Pasif</span></div>
+        <div class="component-list">
+          <div><span class="component-icon">↗</span><div><strong>Penaik tegangan 5 V</strong><small>Pasokan papan ESP32 sesuai spesifikasi board</small></div></div>
+          <div><span class="component-icon">+</span><div><strong>Modul cas &amp; baterai</strong><small>Tipe belum ditentukan · tidak dibaca firmware</small></div></div>
+          <div><span class="component-icon">⏻</span><div><strong>Saklar ON/OFF</strong><small>Kontrol daya secara fisik</small></div></div>
+          <div><span class="component-icon">Ⅱ</span><div><strong>Kapasitor</strong><small>Stabilisasi suplai sesuai rancangan</small></div></div>
+        </div>
+        <p class="helper">Modul radio perlu suplai 3,3 V yang stabil; jangan hubungkan VCC radio ke 5 V.</p>
+      </section>
+      <section class="panel log-panel">
+        <div class="panel-head"><div><p class="eyebrow">EVENT HISTORY</p><h2>Aktivitas sesi</h2></div><button type="button" class="text-button" id="clear-log">Hapus</button></div>
+        <ul id="log" class="log-list"><li class="empty">Belum ada aktivitas.</li></ul>
+      </section>
+    </div>
+    <footer><span>Project ESP32 · Local IoT prototype</span><span>Data diperbarui setiap 3 detik <span class="footer-dot">•</span> <time id="updated">—</time></span></footer>
+  </main>
+</body>
+</html>

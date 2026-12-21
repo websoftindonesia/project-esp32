@@ -1,4 +1,4 @@
-# Project ESP32 — IoT Lab
+# Project ESP32 = IoT Lab
 
 Prototype IoT lokal berbasis ESP32 DevKit V1, Ebyte E01-ML01DP5 (nRF24L01+), dan dashboard web responsif HTML, CSS, serta vanilla JavaScript. Tidak membutuhkan internet untuk dashboard perangkat.
 
